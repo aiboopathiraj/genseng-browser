@@ -1,0 +1,134 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/genseng-policy",
+  "crates/genseng-state",
+  "crates/genseng-capture",
+  "crates/genseng-core",
+  "crates/genseng-agent-proto",
+  "crates/genseng-mcp",
+  "crates/genseng-engine",
+  "crates/genseng-app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/aiboopathiraj/genseng-browser"
+
+[workspace.dependencies]
+thiserror = "2.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+url = "2.5"
+uuid = { version = "1.28", features = ["v4", "serde"] }
+tempfile = "3.27"
+regex = "1.13"
+dirs = "6.0"
+libc = "0.2"
+
+objc2 = "0.6.5"
+block2 = "0.6.2"
+objc2-core-foundation = { version = "0.3.2", default-features = false, features = ["std", "CFCGTypes", "CFString", "objc2"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = [
+  "std",
+  "alloc",
+  "bitflags",
+  "block2",
+  "NSArray",
+  "NSBundle",
+  "NSData",
+  "NSDate",
+  "NSDictionary",
+  "NSError",
+  "NSGeometry",
+  "NSHTTPCookie",
+  "NSHTTPCookieStorage",
+  "NSNotification",
+  "NSObject",
+  "NSPathUtilities",
+  "NSProgress",
+  "NSRunLoop",
+  "NSSet",
+  "NSString",
+  "NSThread",
+  "NSURL",
+  "NSURLRequest",
+  "NSURLResponse",
+  "NSUUID",
+  "NSValue",
+  "objc2-core-foundation",
+] }
+objc2-app-kit = { version = "0.3.2", default-features = false, features = [
+  "std",
+  "bitflags",
+  "block2",
+  "NSAlert",
+  "NSAppearance",
+  "NSApplication",
+  "NSButton",
+  "NSCell",
+  "NSColor",
+  "NSControl",
+  "NSEvent",
+  "NSGraphics",
+  "NSMenu",
+  "NSMenuItem",
+  "NSOpenPanel",
+  "NSPanel",
+  "NSPrintInfo",
+  "NSPrintOperation",
+  "NSResponder",
+  "NSRunningApplication",
+  "NSSavePanel",
+  "NSScreen",
+  "NSTextField",
+  "NSUserInterfaceItemIdentification",
+  "NSView",
+  "NSWindow",
+  "NSWorkspace",
+  "objc2-core-foundation",
+] }
+objc2-web-kit = { version = "0.3.2", default-features = false, features = [
+  "std",
+  "bitflags",
+  "block2",
+  "objc2-app-kit",
+  "objc2-core-foundation",
+  "WKBackForwardList",
+  "WKBackForwardListItem",
+  "WKContentWorld",
+  "WKDownload",
+  "WKDownloadDelegate",
+  "WKError",
+  "WKFindConfiguration",
+  "WKFindResult",
+  "WKFoundation",
+  "WKFrameInfo",
+  "WKHTTPCookieStore",
+  "WKNavigation",
+  "WKNavigationAction",
+  "WKNavigationDelegate",
+  "WKNavigationResponse",
+  "WKOpenPanelParameters",
+  "WKPDFConfiguration",
+  "WKPreferences",
+  "WKProcessPool",
+  "WKScriptMessage",
+  "WKScriptMessageHandler",
+  "WKScriptMessageHandlerWithReply",
+  "WKSecurityOrigin",
+  "WKSnapshotConfiguration",
+  "WKUIDelegate",
+  "WKURLSchemeHandler",
+  "WKURLSchemeTask",
+  "WKUserContentController",
+  "WKUserScript",
+  "WKWebView",
+  "WKWebViewConfiguration",
+  "WKWebpagePreferences",
+  "WKWebsiteDataRecord",
+  "WKWebsiteDataStore",
+  "WKWindowFeatures",
+] }

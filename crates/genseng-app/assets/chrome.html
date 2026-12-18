@@ -1,0 +1,88 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' genseng-ui:; script-src 'self' genseng-ui:; style-src 'self' genseng-ui:; img-src 'self' genseng-ui: data: https: http:">
+<title>Genseng Browser</title>
+<link rel="stylesheet" href="chrome.css">
+</head>
+<body>
+<svg class="icon-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-back" viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></symbol>
+  <symbol id="i-forward" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></symbol>
+  <symbol id="i-reload" viewBox="0 0 16 16"><path d="M13 5a5.5 5.5 0 1 0 .4 5 M13 1v4H9"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 16 16"><path d="M4 4h8v8H4z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 16 16"><path d="m2 7 6-5 6 5 M4 6v8h8V6 M7 14V9h2v5"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 16 16"><path d="m8 1 2 4.5 5 .5-3.8 3.4 1.2 5-4.4-2.6-4.4 2.6 1.2-5L1 6l5-.5z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 16 16"><path d="M8 1v9 m-4-4 4 4 4-4 M2 11v3h12v-3"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 16 16"><path d="M5 2h6 M6 2v4l-2 3h8l-2-3V2 M8 9v6"/></symbol>
+  <symbol id="i-sidebar" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M6 3v10"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 16 16"><path d="M2 5h12M2 11h12"/><circle cx="6" cy="5" r="2"/><circle cx="10" cy="11" r="2"/></symbol>
+  <symbol id="i-more" viewBox="0 0 16 16"><circle cx="3" cy="8" r=".7"/><circle cx="8" cy="8" r=".7"/><circle cx="13" cy="8" r=".7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></symbol>
+</svg>
+<header hidden><span id="live"></span><button id="economy"></button><select id="bookmarks"></select></header>
+<nav aria-label="Browser controls">
+  <div class="toolbar-start">
+    <div class="window-controls-space" aria-hidden="true"></div>
+    <button id="sidebarToggle" data-action="sidebar" title="Tab Groups" aria-label="Toggle Tab Groups" aria-controls="sidebar" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-sidebar"/></svg></button>
+    <span id="privateBadge" hidden>Private</span>
+    <button data-action="back" id="back" title="Back"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <button data-action="forward" id="forward" title="Forward"><svg class="icon" aria-hidden="true"><use href="#i-forward"/></svg></button>
+    <button data-action="reload" id="reload" title="Reload / stop"><svg class="icon" aria-hidden="true"><use id="reloadIcon" href="#i-reload"/></svg></button>
+    <button data-action="home" title="Home"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg></button>
+    <button id="sitePermissions" data-action="sitePermissions" aria-label="Site permissions" title="Site permissions: camera, microphone and location"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg></button>
+  </div>
+  <form id="addressForm"><input id="address" aria-label="Search or website address" placeholder="Search Google or enter an address" autocomplete="off" spellcheck="false"></form>
+  <div class="toolbar-end">
+    <input id="find" hidden aria-label="Find in page" placeholder="Find in page · Esc to close">
+    <button id="stopAgent" hidden data-action="stopAgent" title="Stop agent and close its workspace">Stop agent</button>
+    <button id="downloadsButton" data-action="downloadList" aria-label="Downloads" title="Downloads (⌘⇧J)"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span id="downloadCount" hidden></span></button>
+    <button data-action="menu" aria-label="Browser menu" title="Browser menu"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg></button>
+  </div>
+</nav>
+<div id="tabBar">
+  <section id="tabs" aria-label="Open tabs" tabindex="0"></section>
+  <div class="tab-actions">
+    <button id="allTabs" aria-label="All tabs" title="All tabs"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+    <button id="newTab" class="new-tab" aria-label="New tab" title="New tab (⌘T)"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+  </div>
+</div>
+<span id="status" hidden aria-live="polite"></span>
+<aside id="sidebar" hidden aria-label="Tab Groups">
+  <div class="sidebar-heading"><span>Tab Groups</span> <button id="addGroup" aria-label="New Tab Group" title="New Tab Group"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+  <div id="groupList"></div>
+  <form id="groupEditor" hidden>
+    <input id="groupId" type="hidden">
+    <input id="groupName" maxlength="80" placeholder="Group name" aria-label="Group name" required>
+    <div><button type="submit">Save</button><button type="button" id="cancelGroup">Cancel</button><button type="button" id="deleteGroup">Delete</button></div>
+  </form>
+  <div class="sidebar-tools">
+    <span class="section-label">BROWSER</span>
+    <button data-action="settings">Settings <kbd>⌘,</kbd></button>
+    <button data-action="history">History <kbd>⌘Y</kbd></button>
+    <button data-action="newWindow">New Window <kbd>⌘N</kbd></button>
+    <button data-action="newPrivateWindow">Private Window <kbd>⇧⌘N</kbd></button>
+  </div>
+</aside>
+<section id="historyPanel" hidden aria-label="Browsing history">
+  <div class="history-heading"><strong>History</strong><input id="historySearch" type="search" placeholder="Search history" aria-label="Search history"><button data-action="clearHistory">Clear History</button><button data-action="history" aria-label="Close history">×</button></div>
+  <div id="historyResults"></div>
+  <p id="historyEmpty">No matching pages.</p>
+</section>
+<section id="settingsPanel" hidden aria-label="Browser settings">
+  <div class="settings-heading"><div><h1>Settings</h1><p>Make Genseng work your way.</p></div><button data-action="settings" aria-label="Close Settings">×</button></div>
+  <div class="settings-grid">
+    <label for="searchEngine">Search engine<select id="searchEngine"><option value="google">Google</option><option value="duckduckgo">DuckDuckGo</option><option value="bing">Bing</option></select></label>
+    <label for="appearance">Appearance<select id="appearance"><option value="system">Follow system</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  </div>
+  <label class="settings-check"><input type="checkbox" id="restoreSession"><span>Restore normal windows and tabs at startup<small>Private windows are never restored.</small></span></label>
+  <div class="settings-actions"><button data-action="downloadList">Downloads</button><button data-action="sitePermissions">Current site permissions</button><button data-action="clearData">Clear browsing data…</button></div>
+  <p class="settings-note">Preferences save automatically and apply to all windows.</p>
+</section>
+<script src="preload-chrome.js"></script>
+<script src="tab-layout.js"></script>
+<script src="chrome.js"></script>
+</body>
+</html>

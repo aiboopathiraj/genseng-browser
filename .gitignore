@@ -1,0 +1,6 @@
+/target/
+/dist/
+/packaging/icon.icns
+.DS_Store
+*.log
+*.tmp

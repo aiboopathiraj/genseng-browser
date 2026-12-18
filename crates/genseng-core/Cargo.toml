@@ -1,0 +1,16 @@
+[package]
+name = "genseng-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+genseng-capture = { path = "../genseng-capture" }
+genseng-policy = { path = "../genseng-policy" }
+genseng-state = { path = "../genseng-state" }
+serde.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

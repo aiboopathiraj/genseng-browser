@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-and-test:
+    name: Build, Test & Bundle (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cargo cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check workspace with warnings as errors
+        env:
+          RUSTFLAGS: "-D warnings"
+        run: cargo check --workspace
+
+      - name: Run pure-Rust unit and protocol tests
+        run: cargo test --workspace
+
+      - name: Package Genseng.app bundle
+        run: ./scripts/package-mac.sh
+
+      - name: Run two-process 35-tab session persistence check
+        run: |
+          TMP_PROFILE="$(mktemp -d)"
+          python3 - <<'PY' "$TMP_PROFILE"
+          import json, os, sys
+          p = sys.argv[1]
+          tabs = [{"url": f"http://127.0.0.1:9/session/{i}", "title": f"Tab {i}", "pinned": False, "groupId": "default"} for i in range(35)]
+          with open(os.path.join(p, "browser-state.json"), "w") as f:
+              json.dump({"tabs": tabs, "active": 0, "bookmarks": [], "economy": False, "groups": [{"id":"default","name":"Tabs"}], "activeGroup":"default", "sidebarOpen": False}, f)
+          with open(os.path.join(p, "settings.json"), "w") as f:
+              json.dump({"restoreSession": True, "appearance": "system", "searchEngine": "google"}, f)
+          PY
+          ./dist/Genseng.app/Contents/MacOS/Genseng --genseng-session-check=write --genseng-test-profile="$TMP_PROFILE"
+          ./dist/Genseng.app/Contents/MacOS/Genseng --genseng-session-check=read --genseng-test-profile="$TMP_PROFILE"
+          rm -rf "$TMP_PROFILE"
+
+      - name: Run live WKWebView compatibility self-test
+        run: |
+          TMP_SELF="$(mktemp -d)"
+          ./dist/Genseng.app/Contents/MacOS/Genseng \
+            --genseng-self-test \
+            --genseng-profile="$TMP_SELF" \
+            --genseng-report="$TMP_SELF/report.json"
+          rm -rf "$TMP_SELF"
