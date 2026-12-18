@@ -30,8 +30,8 @@ jobs:
       - name: Run pure-Rust unit and protocol tests
         run: cargo test --workspace
 
-      - name: Package Genseng.app bundle
-        run: ./scripts/package-mac.sh
+      - name: Package Genseng.app bundle and DMG
+        run: ./scripts/package-dmg.sh
 
       - name: Run two-process 35-tab session persistence check
         run: |

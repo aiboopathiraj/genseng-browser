@@ -52,7 +52,12 @@ cargo run -p genseng-app
 
 # Build and sign dist/Genseng.app
 ./scripts/package-mac.sh
+
+# Or build a drag-to-Applications .dmg disk image in dist/
+./scripts/package-dmg.sh
 ```
+
+You can also download packaged `.dmg` builds (when published) from [GitHub Releases](https://github.com/aiboopathiraj/genseng-browser/releases). Note that `.dmg` and `.app` binaries in `dist/` are excluded from Git source tracking; `scripts/package-dmg.sh` reproduces the `.dmg` locally.
 
 Launch the packaged browser with a custom or isolated profile:
 
